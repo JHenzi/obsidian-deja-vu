@@ -14,6 +14,12 @@ You've thought this before. Maybe you wrote it in a daily note months ago, or ha
 
 Good for journaling, a second brain or Zettelkasten, research notes, and anyone who wants their past notes to come back to them without searching for them.
 
+## Install
+
+In Obsidian, open **Settings → Community plugins → Browse**, search for **Deja Vu**, then install and enable it. Or open the [Deja Vu page in the plugin directory](https://community.obsidian.md/plugins/deja-vu).
+
+To install by hand, download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/JHenzi/obsidian-deja-vu/releases/latest) into `.obsidian/plugins/deja-vu/` in your vault, then enable **Deja Vu** under Community plugins.
+
 ## How it works
 
 ![The Deja Vu panel: each match shows its similarity score, note name, age and surrounding sentences, with Open, Context and Insert link buttons](docs/screenshot.png)
