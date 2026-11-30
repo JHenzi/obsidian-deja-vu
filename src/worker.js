@@ -1,6 +1,7 @@
 // Runs inside a Web Worker. Loads a small sentence-embedding model with
 // transformers.js (WASM backend, single thread) and embeds batches of text.
 import { pipeline, env } from '@huggingface/transformers';
+import { decompress } from 'brotli/decompress';
 
 let extractor = null;
 
@@ -21,7 +22,10 @@ async function init(m) {
   const wasm = env.backends.onnx.wasm;
   wasm.numThreads = 1;
   wasm.proxy = false;
-  wasm.wasmBinary = m.wasmBinary;
+  // The ONNX Runtime WASM arrives brotli-compressed; unpack it here, off the UI thread.
+  const t0 = performance.now();
+  wasm.wasmBinary = decompress(new Uint8Array(m.wasmBr));
+  post({ type: 'timing', unpackMs: Math.round(performance.now() - t0) });
   wasm.wasmPaths = { mjs: m.mjsUrl };
 
   extractor = await pipeline('feature-extraction', m.model, {

@@ -6,7 +6,7 @@ import { extractSentences, sentenceAtCursor, cleanText, wordCount, planLink, nex
 // Bundled by build.mjs (see the inline-assets plugin there).
 import WORKER_SRC from 'inline:worker';
 import ORT_MJS from 'inline:ort-mjs';
-import ORT_WASM from 'inline:ort-wasm';
+import ORT_WASM_BR from 'inline:ort-wasm-br'; // brotli-compressed; the worker unpacks it
 
 const VIEW_TYPE = 'deja-vu-view';
 // Bump when sentence extraction changes. An index from an older version is
@@ -41,8 +41,8 @@ class Embedder {
   async start() {
     if (this.ready) return this.ready;
     this.ready = (async () => {
-      // Copy the WASM bytes each start: the buffer is transferred to the worker.
-      const wasmBinary = ORT_WASM.slice().buffer;
+      // Copy the compressed WASM each start: the buffer is transferred to the worker.
+      const wasmBr = ORT_WASM_BR.slice().buffer;
       this.urls = [
         URL.createObjectURL(new Blob([WORKER_SRC], { type: 'text/javascript' })),
         URL.createObjectURL(new Blob([ORT_MJS], { type: 'text/javascript' })),
@@ -53,12 +53,13 @@ class Embedder {
         this.worker.onmessage = (e) => {
           const m = e.data;
           if (m.type === 'ready') { this.dims = m.dims; resolve(); }
+          else if (m.type === 'timing') console.debug(`Deja Vu: unpacked ONNX Runtime in ${m.unpackMs} ms`);
           else if (m.type === 'progress') this.plugin.setStatus(`downloading model ${Math.round((100 * m.loaded) / (m.total || 1))}%`);
           else if (m.type === 'error' && !m.id) reject(new Error(m.message));
           else this.onMessage(m);
         };
         this.worker.onerror = (e) => { e.preventDefault?.(); reject(new Error(`worker: ${e.message || 'failed to start'} (${e.filename || ''}:${e.lineno || ''})`)); };
-        this.worker.postMessage({ type: 'init', model: this.plugin.settings.model, mjsUrl, wasmBinary }, [wasmBinary]);
+        this.worker.postMessage({ type: 'init', model: this.plugin.settings.model, mjsUrl, wasmBr }, [wasmBr]);
       });
       this.worker.onmessage = (e) => this.onMessage(e.data);
     })();

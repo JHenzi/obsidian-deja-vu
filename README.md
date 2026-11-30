@@ -53,11 +53,11 @@ Prose in Markdown notes. Before splitting text into sentences, the plugin strips
 
 ## Requirements
 
-Desktop only. The main.js file is about 20 MB because it bundles the ONNX Runtime WebAssembly binary, which lets the plugin work offline once the model is cached.
+Desktop only. `main.js` is about 3.7 MB. It bundles the ONNX Runtime WebAssembly binary, brotli-compressed from 14 MB and unpacked in memory at startup (well under a second), so the plugin works offline once the model is cached.
 
-**Obsidian Sync:** because `main.js` is larger than 5 MB, the Sync Standard plan won't sync it, so install Deja Vu on each computer from Community plugins. The index (`index.bin`, `index.json`) is also large. It doesn't need to sync, because each computer builds its own.
+**Obsidian Sync:** `main.js` is under the 5 MB file limit, so Sync can carry the plugin itself. The index (`index.bin`, `index.json`) can be larger than 5 MB on big vaults. It doesn't need to sync, because each computer builds its own.
 
-The plugin bundles the runtime instead of downloading it on first run, so it never fetches code from the internet.
+The runtime is bundled, not downloaded on first run, so the plugin never fetches code from the internet. The compressed copy lives in `vendor/`, and the build checks that it unpacks to exactly the WebAssembly file from the pinned `onnxruntime-web` package (regenerate it with `node scripts/compress-wasm.mjs`).
 
 ## Verifying a release
 

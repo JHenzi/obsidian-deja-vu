@@ -3,6 +3,7 @@
 // and its WASM binary are all bundled into main.js.
 import * as esbuild from 'esbuild';
 import fs from 'fs';
+import zlib from 'zlib';
 
 const out = process.argv[2] || 'dist';
 fs.mkdirSync(out, { recursive: true });
@@ -34,6 +35,20 @@ function stripNode(src) {
   return out;
 }
 
+// The 14 MB ONNX Runtime WASM is bundled brotli-compressed (about 2.3 MB) so
+// main.js stays under Obsidian Sync's 5 MB file limit; the worker unpacks it in
+// memory. The compressed copy is committed (see scripts/compress-wasm.mjs); here
+// we prove it is byte-for-byte the pinned onnxruntime-web WASM before using it.
+function compressedWasm() {
+  const br = fs.readFileSync('vendor/ort-wasm-simd-threaded.wasm.br');
+  const expected = fs.readFileSync(`${ort}/ort-wasm-simd-threaded.wasm`);
+  const actual = zlib.brotliDecompressSync(br);
+  if (!actual.equals(expected)) {
+    throw new Error('vendor/ort-wasm-simd-threaded.wasm.br does not match node_modules/onnxruntime-web. Run: node scripts/compress-wasm.mjs');
+  }
+  return br;
+}
+
 // 2. Main bundle, with the assets exposed as virtual modules.
 const inline = {
   name: 'inline-assets',
@@ -42,7 +57,7 @@ const inline = {
     b.onLoad({ filter: /.*/, namespace: 'inline' }, (a) => {
       if (a.path === 'inline:worker') return { contents: workerSrc, loader: 'text' };
       if (a.path === 'inline:ort-mjs') return { contents: stripNode(fs.readFileSync(`${ort}/ort-wasm-simd-threaded.mjs`, 'utf8')), loader: 'text' };
-      if (a.path === 'inline:ort-wasm') return { contents: fs.readFileSync(`${ort}/ort-wasm-simd-threaded.wasm`), loader: 'binary' };
+      if (a.path === 'inline:ort-wasm-br') return { contents: compressedWasm(), loader: 'binary' };
     });
   },
 };
