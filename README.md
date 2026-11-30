@@ -75,6 +75,10 @@ npm run build   # writes dist/main.js, manifest.json, styles.css
 npm test
 ```
 
+## Roadmap
+
+- **Index only the folders you choose.** Today Deja Vu lists every Markdown file in the vault (`vault.getMarkdownFiles`) and then skips excluded folders, so it sees every file path even in folders it never reads. The directory's automated review notes this as "vault enumeration." Planned: an "Only index these folders" setting that walks just those folders, so the plugin never lists paths outside them. Excluding folders will still work as it does now.
+
 ## Feedback wanted
 
 This is the first release, and I'd love to hear how it works in your vault. Tell me about matches that felt spot on or way off, vaults where it was slow, Markdown it cleaned badly, or features you wish it had. Please [open an issue](https://github.com/JHenzi/obsidian-deja-vu/issues).
