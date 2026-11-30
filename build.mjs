@@ -21,6 +21,19 @@ const worker = await esbuild.build({
 });
 const workerSrc = worker.outputFiles[0].text;
 
+// The ONNX Runtime glue (Emscripten output) has a Node-only branch that pulls in
+// fs, path, worker_threads and so on. It never runs in Obsidian (the worker hides
+// `process`, so the glue takes its browser path), but the bare references make the
+// plugin look like it touches the filesystem. Replace them with empty stand-ins.
+function stripNode(src) {
+  const out = src
+    .replace(/require\("(?:node:)?(fs|os|path|url|util|worker_threads)"\)/g, '({})')
+    .replace(/import\("(?:node:)?(module|worker_threads)"\)/g, 'Promise.resolve({})');
+  const left = out.match(/(require|import)\("(?:node:)?(fs|os|path|url|util|module|worker_threads|child_process)"\)/g);
+  if (left) throw new Error(`Node module references left in ONNX glue: ${left.join(', ')}`);
+  return out;
+}
+
 // 2. Main bundle, with the assets exposed as virtual modules.
 const inline = {
   name: 'inline-assets',
@@ -28,7 +41,7 @@ const inline = {
     b.onResolve({ filter: /^inline:/ }, (a) => ({ path: a.path, namespace: 'inline' }));
     b.onLoad({ filter: /.*/, namespace: 'inline' }, (a) => {
       if (a.path === 'inline:worker') return { contents: workerSrc, loader: 'text' };
-      if (a.path === 'inline:ort-mjs') return { contents: fs.readFileSync(`${ort}/ort-wasm-simd-threaded.mjs`, 'utf8'), loader: 'text' };
+      if (a.path === 'inline:ort-mjs') return { contents: stripNode(fs.readFileSync(`${ort}/ort-wasm-simd-threaded.mjs`, 'utf8')), loader: 'text' };
       if (a.path === 'inline:ort-wasm') return { contents: fs.readFileSync(`${ort}/ort-wasm-simd-threaded.wasm`), loader: 'binary' };
     });
   },
