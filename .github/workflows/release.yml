@@ -1,0 +1,57 @@
+# Builds the plugin from a version tag (for example 1.0.1), signs the release
+# files with GitHub artifact attestations, and publishes the GitHub release that
+# Obsidian installs from.
+name: Release
+
+on:
+  push:
+    tags:
+      - "[0-9]+.[0-9]+.[0-9]+"
+
+permissions:
+  contents: write       # create the release
+  id-token: write       # sign attestations
+  attestations: write   # store attestations
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Check the tag matches manifest.json and versions.json
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          node -e '
+            const tag = process.argv[1];
+            const m = require("./manifest.json");
+            const v = require("./versions.json");
+            if (m.version !== tag) { console.error(`manifest.json version ${m.version} != tag ${tag}`); process.exit(1); }
+            if (v[tag] !== m.minAppVersion) { console.error(`versions.json has no ${tag} -> ${m.minAppVersion}`); process.exit(1); }
+          ' "$TAG"
+
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+      - name: Sign release files
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            dist/main.js
+            dist/manifest.json
+            dist/styles.css
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          NOTES=".github/release-notes/${TAG}.md"
+          if [ -f "$NOTES" ]; then ARGS=(--notes-file "$NOTES"); else ARGS=(--generate-notes); fi
+          gh release create "$TAG" dist/main.js dist/manifest.json dist/styles.css --title "$TAG" "${ARGS[@]}"

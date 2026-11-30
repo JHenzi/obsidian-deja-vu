@@ -55,6 +55,18 @@ Prose in Markdown notes. Before splitting text into sentences, the plugin strips
 
 Desktop only. The main.js file is about 20 MB because it bundles the ONNX Runtime WebAssembly binary, which lets the plugin work offline once the model is cached.
 
+**Obsidian Sync:** because `main.js` is larger than 5 MB, the Sync Standard plan won't sync it, so install Deja Vu on each computer from Community plugins. The index (`index.bin`, `index.json`) is also large. It doesn't need to sync, because each computer builds its own.
+
+The plugin bundles the runtime instead of downloading it on first run, so it never fetches code from the internet.
+
+## Verifying a release
+
+Release files are built from the tagged source by GitHub Actions and signed with [GitHub artifact attestations](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations). To check a downloaded file:
+
+```bash
+gh attestation verify main.js --repo JHenzi/obsidian-deja-vu
+```
+
 ## Building
 
 ```bash

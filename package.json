@@ -1,6 +1,6 @@
 {
   "name": "obsidian-deja-vu",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Deja Vu for Obsidian: find what you have written about before. Shows similar sentences from your vault as you type, using a local embedding model.",
   "scripts": {
     "build": "node build.mjs dist",
