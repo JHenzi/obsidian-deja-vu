@@ -63,6 +63,10 @@ npm run build   # writes dist/main.js, manifest.json, styles.css
 npm test
 ```
 
+## Feedback wanted
+
+This is the first release, and I'd love to hear how it works in your vault. Tell me about matches that felt spot on or way off, vaults where it was slow, Markdown it cleaned badly, or features you wish it had. Please [open an issue](https://github.com/JHenzi/obsidian-deja-vu/issues).
+
 ## Credits and licenses
 
 - Plugin code: MIT, see [LICENSE](LICENSE).
