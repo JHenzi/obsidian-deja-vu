@@ -1,0 +1,21 @@
+.view-content.ss-view { padding: 0; overflow-x: hidden; }
+.ss-head { position: sticky; top: 0; z-index: 1; padding: 10px 12px 8px; background: var(--background-secondary); border-bottom: 1px solid var(--background-modifier-border); }
+.ss-title { font-weight: 600; font-size: var(--font-ui-medium); }
+.ss-status { color: var(--text-faint); font-size: var(--font-ui-smaller); margin-top: 2px; }
+.ss-query { color: var(--text-muted); font-style: italic; font-size: var(--font-ui-small); margin-top: 6px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.ss-list { padding: 8px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.ss-empty { color: var(--text-faint); padding: 16px 8px; font-size: var(--font-ui-small); }
+.ss-card { border: 1px solid var(--background-modifier-border); border-radius: 8px; padding: 8px 10px; cursor: pointer; background: var(--background-primary); min-width: 0; }
+.ss-card:hover { border-color: var(--interactive-accent); }
+.ss-top { display: flex; gap: 8px; align-items: baseline; font-size: var(--font-ui-smaller); color: var(--text-muted); margin-bottom: 4px; min-width: 0; }
+.ss-score { flex: none; font-weight: 600; color: var(--text-on-accent); background: var(--interactive-accent); border-radius: 10px; padding: 0 6px; }
+/* min-width: 0 lets a long note name shrink and get an ellipsis instead of widening the card */
+.ss-file { color: var(--text-normal); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1 1 auto; min-width: 0; }
+.ss-age, .ss-dupes { flex: none; white-space: nowrap; color: var(--text-faint); }
+/* long URLs or unbroken words wrap instead of pushing the panel sideways */
+.ss-ctx { font-size: var(--font-ui-small); line-height: 1.45; overflow-wrap: anywhere; }
+.ss-around { color: var(--text-faint); }
+.ss-hit { background: var(--text-highlight-bg); color: var(--text-normal); border-radius: 3px; padding: 0 2px; }
+.ss-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.ss-btn { display: inline-flex; align-items: center; gap: 4px; font-size: var(--font-ui-smaller); padding: 2px 8px; height: auto; }
+.ss-btn svg { width: 12px; height: 12px; }

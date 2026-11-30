@@ -1,0 +1,25 @@
+{
+  "name": "obsidian-deja-vu",
+  "version": "1.0.0",
+  "description": "Deja Vu for Obsidian: find what you have written about before. Shows similar sentences from your vault as you type, using a local embedding model.",
+  "scripts": {
+    "build": "node build.mjs dist",
+    "test": "node test/sentences.test.mjs"
+  },
+  "keywords": [
+    "obsidian",
+    "obsidian-plugin",
+    "semantic-search",
+    "sentence-similarity",
+    "embeddings",
+    "local-first"
+  ],
+  "author": "",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
+    "esbuild": "^0.28.2",
+    "obsidian": "^1.14.4"
+  }
+}

@@ -1,0 +1,8 @@
+node_modules/
+dist/
+*.log
+.DS_Store
+# original, uncompressed demo media (compressed copies live in docs/)
+/demo.gif
+/demo.mp4
+/Screenshot*.png

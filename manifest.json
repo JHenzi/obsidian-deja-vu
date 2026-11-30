@@ -1,0 +1,10 @@
+{
+  "id": "deja-vu",
+  "name": "Deja Vu",
+  "version": "1.0.0",
+  "minAppVersion": "1.4.0",
+  "description": "Find what you've written about before. As you type, shows sentences from across your vault that say something similar, with context. Runs locally: no API key, nothing leaves your device.",
+  "author": "JHenzi",
+  "authorUrl": "https://github.com/JHenzi",
+  "isDesktopOnly": true
+}
